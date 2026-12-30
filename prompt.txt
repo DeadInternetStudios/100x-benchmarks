@@ -1,0 +1,20 @@
+Build a playable demo called Choo! Choo! in Phaser 4 (not Phaser 3; check the current docs for the API).
+
+It's a Vampire Survivors + tower defense + Snake spin: you steer the engine of a supply convoy across a monster-filled desert. Each level-up adds a wagon that trails behind you like in Snake. Wagons fire automatically, so steering is how you aim: circle a horde to trap it in crossfire, or whip the tail to crush stragglers. Monsters can sever wagons, so a long convoy is powerful but clumsy. Adjacent wagons combine (e.g. oil sprayer + flamethrower = burning trail), so order matters.
+
+The demo should include:
+- A 10-minute run with escalating waves and a final boss. 1 level
+- At least 10 wagon types and 5 adjacency combos
+- A level-up screen pauses the game, offering 3 choices, including where to insert the new wagon
+- Severed wagons that can be recovered
+- Title, pause, win and game-over screens, plus restart
+
+Prioritize game feel: weighty convoy movement, screen shake, hit flashes, particles and sound. Old school arcade vibe, pixel art. It should hold 60 fps with 500 enemies. Draw all art and generate all audio in code, with no external assets.
+
+Browser-based game played with the keyboard and mouse.
+
+First get movement and the trailing wagons feeling great, then add the rest. Playtest it yourself and fix what's broken or dull before handing it over.
+
+Priority: fun game with a 10-minute experience that will convince the player to buy the full game in the future.
+
+You have to deliver the full demo and not ask me any questions. You have full creative control from here on. Make the best game possible.

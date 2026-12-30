@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Choo! Choo!: Desert Convoy Demo</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23f28f3b'/><rect x='2' y='6' width='12' height='5' fill='%2314213d'/></svg>" />
+    <style>
+      html, body {
+        margin: 0; padding: 0; height: 100%;
+        background: #10182e;
+        overflow: hidden;
+      }
+      #game { width: 100%; height: 100%; }
+      canvas { image-rendering: pixelated; }
+      /* Portrait phones: the 16:9 canvas is unreadable, so hold the game
+         behind a full-screen rotate card until the screen goes landscape. */
+      #rotate-card {
+        display: none;
+        position: fixed; inset: 0; z-index: 50;
+        background: #14213d; color: #fff6e3;
+        align-items: center; justify-content: center; text-align: center;
+        font-family: ui-monospace, "Courier New", monospace;
+      }
+      #rotate-card .box {
+        border: 3px solid #ffd34d; background: #1d2947;
+        padding: 28px 24px; margin: 0 20px; max-width: 420px;
+      }
+      #rotate-card h1 { font-size: 21px; font-weight: 800; margin: 0 0 12px; letter-spacing: 2px; text-transform: uppercase; }
+      #rotate-card p { font-size: 14px; font-weight: 600; letter-spacing: 0.4px; line-height: 1.55; margin: 0 0 8px; color: #d8e2f5; }
+      #rotate-card .arrow { font-size: 34px; color: #ffd34d; margin-bottom: 10px; }
+      @media (orientation: portrait) {
+        #rotate-card { display: flex; }
+      }
+    </style>
+    <script type="module" crossorigin src="/assets/index-iuxAWpzH.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/phaser-DXNZASlt.js">
+  </head>
+  <body>
+    <div id="rotate-card" role="dialog" aria-label="Rotate your device to landscape">
+      <div class="box">
+        <div class="arrow">&#8646;</div>
+        <h1>TURN YOUR PHONE SIDEWAYS</h1>
+        <p>Choo! Choo! is a keyboard and mouse game with a wide desert to cross.</p>
+        <p>Rotate to landscape and the train rolls out.</p>
+      </div>
+    </div>
+    <div id="game"></div>
+  </body>
+</html>
