@@ -9,8 +9,8 @@
 <meta property="og:title" content="Choo! Choo! — One prompt, five playable builds">
 <meta property="og:description" content="Play all five versions of the same arcade challenge. Compare the models, build times, tokens and API costs.">
 <link rel="icon" href="train.svg">
-<link rel="stylesheet" href="style.css">
-<script type="module" src="app.js"></script>
+<link rel="stylesheet" href="style.css?v=2">
+<script type="module" src="app.js?v=2"></script>
 </head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
@@ -52,6 +52,7 @@
 <div><dt><svg><use href="#coins"/></svg>API cost</dt><dd id="cost"></dd></div>
 <div><dt><svg><use href="#code"/></svg>Tokens</dt><dd id="tokens"></dd></div>
 </dl>
+<button id="showCosts" aria-haspopup="dialog">Cost &amp; tokens by model <svg><use href="#down"/></svg></button>
 <h3>Controls</h3><div id="keys"></div>
 <button id="compareAll"><svg><use href="#compare"/></svg>Compare all builds</button>
 </aside>
@@ -62,12 +63,18 @@
 <p>Each build started from the same game brief on December 29, 2026. The two 100x runs added the <b>/100x</b> or <b>/100x-cook</b> command. Each tab loads the submitted Phaser 4.3.0 build. The viewer routes asset requests for GitHub Pages.</p>
 <p><b>Build time</b> runs from the original request to the end of the first build turn. It includes tool calls, testing and waiting. Parallel tasks overlap. Times are rounded to the nearest second.</p>
 <p><b>Codex / Astra</b> includes Astra and all four subagents. The $7.44 estimate uses <a href="https://developers.openai.com/api/docs/pricing/" target="_blank" rel="noopener">standard API rates</a> on uncached input, cache reads and output for each model. It excludes tool charges and subscriptions. Of 11,362,466 tokens, 10,990,173 were cache reads.</p>
-<p><b>Claude / Opus</b> uses Claude’s session totals for both cost and tokens. The session reports 8,765,802 cache reads, 330,720 cache writes, 2,525 other input tokens and 185,280 output tokens. These totals include usage beyond the visible messages.</p>
-<p><b>Cursor / Ember</b> ran in Grok Build. Local records provide build times but omit the main Ember token totals and dollar charges. A dash means unavailable. The two 100x figures are partial and cannot be compared directly to whole-session totals.</p>
-<p><b>100x</b> recorded 21,924,623 tokens across three Haiku reviews. DeepSeek also reviewed the game, but its token totals are missing. <b>100x-cook</b> recorded 92,868,393 Haiku tokens and 135,972,349 DeepSeek tokens, including 21,863,664 from one cancelled run.</p>
+<p><b>Claude / Opus</b> uses <a href="https://platform.claude.com/docs/en/models/opus-5-6/overview">Claude’s</a> session totals for both cost and tokens. The session reports 8,765,802 cache reads, 330,720 cache writes, 2,525 other input tokens and 185,280 output tokens. These totals include usage beyond the visible messages.</p>
+<p><b>Cursor / Ember</b> ran in Grok Build. Ember worked alone on the solo build. For 100x and 100x-cook, it used the Cursor SDK to ask Claude Haiku 5.5 Max and DeepSeek V4.1 Flash Max to review the game. Costs use <a href="https://docs.grok.com/build/agents-window/models-and-pricing">Grok Build’s published rates</a>. All three Cursor totals are estimates. Actual charges and cache hits were unavailable.</p>
+<p><b>Ember.</b> We counted the saved conversation at each model call, including tool results, repeated context and summaries. We found 187 calls for solo, 672 for 100x and 1,255 for cook. We used the o200k_base tokenizer, allowed 500 tokens per screenshot appearance and treated unchanged prefixes as cached for five minutes. We priced summary generation separately as fresh input and output. Hidden reasoning and server-only instructions are excluded. At <a href="https://docs.grok.com/build/agents-window/models/muse-ember-1-1">Ember’s rates</a>, a lower cache hit rate would raise the cost.</p>
+<p><b>Haiku.</b> The SDK recorded 21,924,623 tokens across three 100x reviews and 92,868,393 across twelve cook reviews. <a href="https://docs.grok.com/build/agents-window/models/claude-haiku-5-5">Haiku charges five times as much</a> above 100,000 input tokens per request. We estimated which requests crossed that threshold by scaling the reconstructed input history to each SDK run total.</p>
+<p><b>DeepSeek.</b> Seven cook receipts total 135,972,349 tokens, including 21,863,664 from a cancelled run. Three 100x runs and one cook run lacked final usage. We estimated those from the saved messages, using the median ratio of recorded to reconstructed tokens across the seven receipts, separately for total input, fresh input and output. The 100x DeepSeek estimate is the least certain.</p>
+<p>Token totals include cache reads and writes once. Provider reports can count reasoning and internal work differently. The comparison covers one build per setup.</p>
 </div></details>
 </main>
-<dialog id="comparison"><div class="row"><h2>All five builds</h2><button id="close" aria-label="Close comparison">×</button></div>
+<dialog id="costDialog" aria-labelledby="costHeading">
+<div class="row"><h2 id="costHeading">Cost &amp; tokens by model</h2><button id="closeCosts" aria-label="Close breakdown">×</button></div>
+<div id="costRows"></div><button id="costMethod">How we measured</button></dialog>
+<dialog id="comparison" aria-label="Compare all builds"><div class="row"><h2>All five builds</h2><button id="close" aria-label="Close comparison">×</button></div>
 <div id="table"></div>
 <p>Choose a build to play it. Switching builds restarts the game.</p><button id="showMethod">How we measured</button></dialog>
 </body></html>

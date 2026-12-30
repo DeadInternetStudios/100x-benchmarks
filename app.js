@@ -1,43 +1,52 @@
+import {usage, count, dollars, breakdown} from './models.js'
 const builds = [
   {
-    id:'astra', host:'Codex', name:'Astra', time:'21m 02s', cost:'$7.44', pricing:'API estimate', tokens:11362466,
+    id:'astra', host:'Codex', name:'Astra', time:'21m 02s',
     model:'GPT-6.3 Astra · High', agents:'3× Sol 6.2 Max + 1× Terra 6.1 High',
     keys:[['Space','Boost'],['G','Field guide']]
   },
   {
-    id:'opus', host:'Claude', name:'Opus', time:'40m 46s', cost:'$8.11', pricing:'Session report', tokens:9284327,
+    id:'opus', host:'Claude', name:'Opus', time:'40m 46s',
     model:'Opus 5.6 · Medium', agents:'Solo · No subagents',
     keys:[['Space','Boost'],['E','Q','Whistle']]
   },
   {
     id:'ember', host:'Cursor', name:'Ember', time:'14m 47s',
-    model:'Muse Ember 1.1 · Max', agents:'Solo · No subagents',
+    model:'Grok Build · Muse Ember 1.1 Max', agents:'Solo · No subagents',
     keys:[['Space','Boost'],['1–3','Pick wagon']]
   },
   {
-    id:'100x', host:'Cursor', name:'Ember + DeepSeek', workflow:'100x', time:'5h 31m 41s',tokens:21924623, partial:true,
-    model:'Muse Ember 1.1 Max · 100x', agents:'Judges · Haiku 5.5 Max + DeepSeek V4.1 Flash Max',
+    id:'100x', host:'Cursor', name:'Ember + DeepSeek + Haiku', workflow:'100x', time:'5h 31m 41s',
+    model:'Grok Build · Ember 1.1 Max · 100x', agents:'Cursor SDK judges · DeepSeek V4.1 Flash Max + Claude Haiku 5.5 Max',
     keys:[['Space','Dash'],['M','Mute']]
   },
   {
-    id:'cook', host:'Cursor', name:'Ember + DeepSeek', workflow:'100x-cook', time:'14h 18m 58s',tokens:228840742, partial:true,
-    model:'Muse Ember 1.1 Max · 100x-cook', agents:'Judges · Haiku 5.5 Max + DeepSeek V4.1 Flash Max',
+    id:'cook', host:'Cursor', name:'Ember + DeepSeek + Haiku', workflow:'100x-cook', time:'14h 18m 58s',
+    model:'Grok Build · Ember 1.1 Max · 100x-cook', agents:'Cursor SDK judges · DeepSeek V4.1 Flash Max + Claude Haiku 5.5 Max',
     keys:[['1–3','Pick wagon'],['Enter','Deploy']]
   }
 ]
 const $ = id => document.getElementById(id)
 const fullLabel = b => b.host + ' / ' + b.name + (b.workflow ? ' + ' + b.workflow : '')
 const value = (text, detail) => (text ?? '—') + (detail ? '<small>' + detail + '</small>' : '')
-const costOf = b => value(b.cost,b.pricing ?? 'Not recorded')
-const tokensOf = b => value(b.tokens?.toLocaleString('en-US'),b.partial ? 'Helpers only' : b.tokens ? 'Including cache' : 'Not recorded')
+const costOf = b => value(b.cost,b.pricing)
+const tokensOf = b => value(count(b.tokens,b.estimated),b.estimated ? 'Estimate incl. cache' : 'Including cache')
 const promptText = fetch('prompt.txt').then(r=>r.text())
 promptText.then(text => $('brief').textContent = text)
 $('table').innerHTML = '<div><span>Build</span><span>Time</span><span>API cost</span><span>Tokens</span></div>'
 for (const [i,b] of builds.entries()) {
+  b.label = fullLabel(b)
+  b.models = usage[b.id]
+  b.estimated = b.models.some(m => m.estimated)
+  b.tokens = b.models.reduce((sum,m) => sum + m.tokens,0)
+  b.cost = dollars(b.models.reduce((sum,m) => sum + m.cost,0))
+  b.pricing = b.id==='opus' ? 'Session report' : b.estimated ? 'Rough estimate' : 'API estimate'
   const tab = document.createElement('a')
   tab.href = '#' + b.id
   tab.setAttribute('aria-label',fullLabel(b))
-  tab.innerHTML = '<i>0'+(i+1)+'</i><span><small>'+b.host+' / '+b.name+'</small>'+(b.workflow ? '+ '+b.workflow : b.id==='astra' ? '4 subagents' : 'Solo')+'</span>'
+  const title = b.host+' / '+(b.workflow ? 'Ember' : b.name)
+  const subtitle = b.workflow ? '+ DeepSeek + Haiku' : b.id==='astra' ? '4 subagents' : 'Solo'
+  tab.innerHTML = '<i>0'+(i+1)+'</i><span><small>'+title+(b.workflow ? ' <em>+ '+b.workflow+'</em>' : '')+'</small>'+subtitle+'</span>'
   $('tabs').append(tab)
   const row = document.createElement('button')
   row.innerHTML = '<span>'+fullLabel(b)+'</span><span>'+b.time+'</span><span>'+costOf(b)+'</span><span>'+tokensOf(b)+'</span>'
@@ -99,6 +108,13 @@ $('fullscreen').onclick=async () => {
   close.onclick=()=>{box.classList.remove('expanded');close.remove()}
   box.append(close)
 }
+$('showCosts').onclick=()=>{
+  $('costRows').innerHTML=breakdown(current)
+  $('costDialog').showModal()
+  $('costDialog').scrollTop=0
+}
+$('closeCosts').onclick=()=>$('costDialog').close()
+$('costMethod').onclick=()=>{ $('costDialog').close(); $('showMethod').click() }
 $('compareAll').onclick=()=>$('comparison').showModal()
 $('close').onclick=()=>$('comparison').close()
 $('comparison').onclick=e=>{if(e.target===$('comparison') && !e.target.matches(':hover'))e.target.close()}
