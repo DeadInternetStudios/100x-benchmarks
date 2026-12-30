@@ -1,4 +1,4 @@
-import {usage, count, dollars, breakdown} from './models.js'
+import {usage, count, dollars, breakdown} from './models.js?v=3'
 const builds = [
   {
     id:'astra', host:'Codex', name:'Astra', time:'21m 02s',

@@ -16,8 +16,11 @@ const names = {
 function model(id, role, counts, options = {}) {
   const tokens = counts.reduce((a,b) => a+b, 0)
   const prices = rates[id]
-  const cost = options.cost ?? counts.reduce((sum,n,i) => sum + n * prices[i], 0) / 1e6
-  return { id, name:names[id], role, counts, tokens, prices, cost, estimated:!!options.estimated }
+  // Haiku's long-context tier charges 5× the base rate for the entire request.
+  const long = options.long ?? [0,0,0,0]
+  const costs = counts.map((n,i) => (n + 4 * long[i]) * prices[i] / 1e6)
+  const cost = options.cost ?? costs.reduce((a,b) => a+b,0)
+  return { id, name:names[id], role, counts, tokens, prices, costs, cost, estimated:!!options.estimated }
 }
 export const usage = {
   astra:[
@@ -30,12 +33,12 @@ export const usage = {
   '100x':[
     model('ember','Lead · Grok Build',[1252562,66574464,0,271343],{estimated:true}),
     model('deepseek','3 judge runs · Cursor SDK',[906797,41596645,0,547899],{estimated:true}),
-    model('haiku','3 judge runs · Cursor SDK',[278,20597128,823951,503266],{cost:2.28656295})
+    model('haiku','3 judge runs · Cursor SDK',[278,20597128,823951,503266],{long:[181,17226986,518873,388674]})
   ],
   cook:[
     model('ember','Lead · Grok Build',[4987208,115024640,0,344021],{estimated:true}),
     model('deepseek','8 judge runs · Cursor SDK',[2197606,135229267,0,1258515],{estimated:true}),
-    model('haiku','12 judge runs · Cursor SDK',[1260,87120496,3566106,2180531],{cost:9.5703048})
+    model('haiku','12 judge runs · Cursor SDK',[1260,87120496,3566106,2180531],{long:[660,70758798,1925225,1684858]})
   ]
 }
 export const dollars = n => '$'+n.toFixed(2)
@@ -48,11 +51,11 @@ export function breakdown(b) {
     const details = m.counts.map((n,i) => {
       if (!n) return ''
       const rate = '$'+m.prices[i]+(m.id==='haiku'?' / $'+Number((m.prices[i]*5).toFixed(4)):'')
-      return '<tr><td>'+categories[i]+'</td><td>'+count(n,m.estimated)+'</td><td>'+rate+'</td></tr>'
+      return '<tr><td>'+categories[i]+'</td><td>'+count(n,m.estimated)+'</td><td>'+rate+'</td><td>'+(m.costs[i]<.005?'&lt;$0.01':dollars(m.costs[i]))+'</td></tr>'
     }).join('')
     return '<section><div class="row"><strong>'+m.name+'</strong><b>'+dollars(m.cost)+'</b></div>'+
       '<div class="row"><span>'+m.role+'</span><span>'+count(m.tokens,m.estimated)+' tokens</span></div>'+
-      '<table><thead><tr><th>Usage</th><th>Tokens</th><th>USD / 1M</th></tr></thead><tbody>'+details+'</tbody></table></section>'
+      '<table><thead><tr><th>Usage</th><th>Tokens</th><th>USD / 1M</th><th>Cost</th></tr></thead><tbody>'+details+'</tbody></table></section>'
   }).join('')
   return '<p>'+b.label+' · '+b.pricing+'</p>'+rows+
     '<div class="row total"><strong>Total</strong><span>'+count(b.tokens,b.estimated)+' tokens</span><b>'+b.cost+'</b></div>'+

@@ -113,3 +113,8 @@ nav em{color:var(--orange);font-style:normal}
 #costRows :is(th,td):first-child{text-align:left}
 #costRows .total{padding:13px 0;border-block:1px solid var(--line)}
 @media(max-width:640px){#costRows,#costRows p,#costMethod{font-size:11px}#costRows b,#costRows strong{font-size:13px}#costDialog{padding:14px}#costRows .row{gap:4px}dd small{max-width:14ch}nav a:nth-child(n+4) small{font-size:clamp(10px,2.7vw,12px)}}
+
+#costDialog>.row{flex-wrap:nowrap}
+#costDialog> .row button{min-width:28px;justify-content:center}
+@media(max-width:960px){dl>div{justify-content:flex-start}}
+@media(max-width:480px){#costHeading{font-size:clamp(14px,4.2vw,18px)}#costRows table{font-size:clamp(10px,2.8vw,12px)}#costRows td{padding:4px 0}#costRows th{white-space:nowrap}#costRows td:first-child{width:24%}}
